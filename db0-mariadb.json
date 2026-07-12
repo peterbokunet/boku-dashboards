@@ -1,0 +1,231 @@
+{
+  "uid": "db0-mariadb",
+  "title": "db0 — Host & MariaDB",
+  "tags": ["db", "mariadb"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "CPU Usage",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "afqevuq8ccxdsc" },
+      "targets": [
+        {
+          "expr": "100 - (avg(rate(node_cpu_seconds_total{instance=\"db0\",mode=\"idle\"}[5m])) * 100)",
+          "legendFormat": "CPU %",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "percent", "min": 0, "max": 100 }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Memory Usage",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "afqevuq8ccxdsc" },
+      "targets": [
+        {
+          "expr": "(1 - node_memory_MemAvailable_bytes{instance=\"db0\"} / node_memory_MemTotal_bytes{instance=\"db0\"}) * 100",
+          "legendFormat": "Used %",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "percent", "min": 0, "max": 100 }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Disk Usage /",
+      "type": "gauge",
+      "gridPos": { "h": 8, "w": 4, "x": 16, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "afqevuq8ccxdsc" },
+      "targets": [
+        {
+          "expr": "100 - (node_filesystem_avail_bytes{instance=\"db0\",mountpoint=\"/\"} / node_filesystem_size_bytes{instance=\"db0\",mountpoint=\"/\"} * 100)",
+          "legendFormat": "Used",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "percent", "min": 0, "max": 100, "thresholds": { "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 70}, {"color": "red", "value": 90}] } }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Network I/O",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 4, "x": 20, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "afqevuq8ccxdsc" },
+      "targets": [
+        {
+          "expr": "rate(node_network_receive_bytes_total{instance=\"db0\",device=\"eth0\"}[5m])",
+          "legendFormat": "RX",
+          "refId": "A"
+        },
+        {
+          "expr": "rate(node_network_transmit_bytes_total{instance=\"db0\",device=\"eth0\"}[5m])",
+          "legendFormat": "TX",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "Bps" }
+      }
+    },
+    {
+      "id": 5,
+      "title": "MariaDB Connections",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "afqevuq8ccxdsc" },
+      "targets": [
+        {
+          "expr": "mysql_global_status_threads_connected{instance=\"db0\"}",
+          "legendFormat": "Connected",
+          "refId": "A"
+        },
+        {
+          "expr": "mysql_global_status_threads_running{instance=\"db0\"}",
+          "legendFormat": "Running",
+          "refId": "B"
+        },
+        {
+          "expr": "mysql_global_variables_max_connections{instance=\"db0\"}",
+          "legendFormat": "Max",
+          "refId": "C"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short" },
+        "overrides": [{ "matcher": { "id": "byName", "options": "Max" }, "properties": [{ "id": "custom.lineStyle", "value": { "dash": [10, 10], "fill": "dash" } }, { "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }] }]
+      }
+    },
+    {
+      "id": 6,
+      "title": "Queries per Second",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "afqevuq8ccxdsc" },
+      "targets": [
+        {
+          "expr": "rate(mysql_global_status_questions{instance=\"db0\"}[5m])",
+          "legendFormat": "QPS",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "ops" }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Slow Queries",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "afqevuq8ccxdsc" },
+      "targets": [
+        {
+          "expr": "rate(mysql_global_status_slow_queries{instance=\"db0\"}[5m])",
+          "legendFormat": "Slow/s",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "ops" }
+      }
+    },
+    {
+      "id": 8,
+      "title": "InnoDB Row Operations",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "afqevuq8ccxdsc" },
+      "targets": [
+        {
+          "expr": "rate(mysql_global_status_innodb_row_ops_total{instance=\"db0\"}[5m])",
+          "legendFormat": "{{ operation }}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "ops" }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Aborted Connections",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "afqevuq8ccxdsc" },
+      "targets": [
+        {
+          "expr": "rate(mysql_global_status_aborted_clients{instance=\"db0\"}[5m])",
+          "legendFormat": "Aborted Clients",
+          "refId": "A"
+        },
+        {
+          "expr": "rate(mysql_global_status_aborted_connects{instance=\"db0\"}[5m])",
+          "legendFormat": "Aborted Connects",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "ops" }
+      }
+    },
+    {
+      "id": 10,
+      "title": "InnoDB Buffer Pool",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "afqevuq8ccxdsc" },
+      "targets": [
+        {
+          "expr": "mysql_global_status_buffer_pool_pages{instance=\"db0\",state=\"data\"}",
+          "legendFormat": "Data Pages",
+          "refId": "A"
+        },
+        {
+          "expr": "mysql_global_status_buffer_pool_pages{instance=\"db0\",state=\"free\"}",
+          "legendFormat": "Free Pages",
+          "refId": "B"
+        },
+        {
+          "expr": "mysql_global_status_buffer_pool_dirty_pages{instance=\"db0\"}",
+          "legendFormat": "Dirty Pages",
+          "refId": "C"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short" }
+      }
+    },
+    {
+      "id": 11,
+      "title": "MariaDB Error Log",
+      "type": "logs",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 24 },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "targets": [
+        {
+          "expr": "{host=\"db0\", job=\"mariadb\"}",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      }
+    }
+  ]
+}

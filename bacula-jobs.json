@@ -1,0 +1,663 @@
+{
+  "panels": [
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "cfqev5vopf1tsf"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT COUNT(*) AS value FROM Job WHERE JobStatus='T' AND EndTime >= NOW() - INTERVAL 1 DAY AND Type='B'"
+        }
+      ],
+      "title": "Successful Jobs (24h)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "cfqev5vopf1tsf"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "red",
+            "mode": "fixed"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT COUNT(*) AS value FROM Job WHERE JobStatus IN ('f','E') AND EndTime >= NOW() - INTERVAL 1 DAY AND Type='B'"
+        }
+      ],
+      "title": "Failed Jobs (24h)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "cfqev5vopf1tsf"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "orange",
+            "mode": "fixed"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 0
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT COUNT(*) AS value FROM Job WHERE JobStatus='A' AND EndTime >= NOW() - INTERVAL 1 DAY AND Type='B'"
+        }
+      ],
+      "title": "Canceled Jobs (24h)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "cfqev5vopf1tsf"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "decbytes"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 0
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT SUM(JobBytes) AS value FROM Job WHERE EndTime >= NOW() - INTERVAL 1 DAY AND Type='B' AND JobStatus='T'"
+        }
+      ],
+      "title": "Total Bytes (24h)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "cfqev5vopf1tsf"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "purple",
+            "mode": "fixed"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "purple",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 0
+      },
+      "id": 5,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT SUM(JobFiles) AS value FROM Job WHERE EndTime >= NOW() - INTERVAL 1 DAY AND Type='B' AND JobStatus='T'"
+        }
+      ],
+      "title": "Total Files (24h)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "cfqev5vopf1tsf"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "yellow",
+            "mode": "fixed"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "yellow",
+                "value": null
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 0
+      },
+      "id": 6,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT COUNT(*) AS value FROM Job WHERE JobStatus='R'"
+        }
+      ],
+      "title": "Running Jobs",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "cfqev5vopf1tsf"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "OK"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Error"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Canceled"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "yellow",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 4
+      },
+      "id": 7,
+      "options": {
+        "stacking": "normal",
+        "xField": "time"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT DATE(EndTime) AS time, SUM(CASE WHEN JobStatus='T' THEN 1 ELSE 0 END) AS OK, SUM(CASE WHEN JobStatus='f' THEN 1 ELSE 0 END) AS Failed, SUM(CASE WHEN JobStatus='E' THEN 1 ELSE 0 END) AS Error, SUM(CASE WHEN JobStatus='A' THEN 1 ELSE 0 END) AS Canceled FROM Job WHERE Type='B' AND EndTime >= $__timeFrom() AND EndTime <= $__timeTo() GROUP BY DATE(EndTime) ORDER BY time"
+        }
+      ],
+      "title": "Jobs by Status Over Time",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "cfqev5vopf1tsf"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 20,
+            "stacking": {
+              "mode": "normal"
+            }
+          },
+          "unit": "decbytes"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 4
+      },
+      "id": 8,
+      "targets": [
+        {
+          "format": "time_series",
+          "rawSql": "SELECT EndTime AS time, JobBytes AS value, Name AS metric FROM Job WHERE Type='B' AND JobStatus='T' AND $__timeFilter(EndTime) AND ('${client:raw}' = '$__all' OR Name IN (${client:singlequote})) ORDER BY EndTime"
+        }
+      ],
+      "title": "Bytes Backed Up Over Time",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "cfqev5vopf1tsf"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Bytes"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "decbytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Duration_s"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "Canceled": {
+                        "color": "yellow",
+                        "index": 3
+                      },
+                      "Error": {
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "Failed": {
+                        "color": "red",
+                        "index": 1
+                      },
+                      "OK": {
+                        "color": "green",
+                        "index": 0
+                      },
+                      "Running": {
+                        "color": "blue",
+                        "index": 4
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
+      "id": 9,
+      "options": {
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "EndTime"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT j.JobId, j.Name AS Job, CASE j.Level WHEN 'F' THEN 'Full' WHEN 'I' THEN 'Incremental' WHEN 'D' THEN 'Differential' ELSE j.Level END AS Level, CASE j.JobStatus WHEN 'T' THEN 'OK' WHEN 'f' THEN 'Failed' WHEN 'E' THEN 'Error' WHEN 'A' THEN 'Canceled' WHEN 'R' THEN 'Running' ELSE j.JobStatus END AS Status, j.StartTime, j.EndTime, TIMESTAMPDIFF(SECOND, j.StartTime, j.EndTime) AS Duration_s, j.JobBytes AS Bytes, j.JobFiles AS Files, j.JobErrors AS Errors FROM Job j WHERE j.Type='B' AND j.EndTime >= $__timeFrom() AND j.EndTime <= $__timeTo() ORDER BY j.EndTime DESC LIMIT 200"
+        }
+      ],
+      "title": "Recent Jobs",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "cfqev5vopf1tsf"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Duration_s"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "Canceled": {
+                        "color": "yellow",
+                        "index": 2
+                      },
+                      "Error": {
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "Failed": {
+                        "color": "red",
+                        "index": 0
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 22
+      },
+      "id": 10,
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT j.JobId, j.Name AS Job, CASE j.JobStatus WHEN 'f' THEN 'Failed' WHEN 'E' THEN 'Error' WHEN 'A' THEN 'Canceled' ELSE j.JobStatus END AS Status, j.StartTime, j.EndTime, TIMESTAMPDIFF(SECOND, j.StartTime, j.EndTime) AS Duration_s, j.JobErrors AS Errors, c.Name AS Client FROM Job j LEFT JOIN Client c ON j.ClientId = c.ClientId WHERE j.Type='B' AND j.JobStatus IN ('f','E','A') AND j.EndTime >= $__timeFrom() AND j.EndTime <= $__timeTo() ORDER BY j.EndTime DESC LIMIT 100"
+        }
+      ],
+      "title": "Failed & Error Jobs",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "cfqev5vopf1tsf"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Hours_Ago"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 36
+                    },
+                    {
+                      "color": "red",
+                      "value": 72
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 30
+      },
+      "id": 11,
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT j.Name AS Job, MAX(j.EndTime) AS Last_Backup, TIMESTAMPDIFF(HOUR, MAX(j.EndTime), NOW()) AS Hours_Ago FROM Job j WHERE j.Type='B' AND j.JobStatus='T' GROUP BY j.Name ORDER BY Last_Backup ASC"
+        }
+      ],
+      "title": "Last Successful Backup Per Client",
+      "type": "table"
+    }
+  ],
+  "refresh": "5m",
+  "schemaVersion": 39,
+  "tags": [
+    "bacula",
+    "backup"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "mysql",
+          "uid": "cfqev5vopf1tsf"
+        },
+        "includeAll": true,
+        "multi": true,
+        "name": "client",
+        "query": "SELECT DISTINCT Name FROM Job WHERE Type='B' ORDER BY Name",
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "title": "Bacula Job Status",
+  "uid": "bacula-jobs"
+}

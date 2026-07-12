@@ -1,0 +1,102 @@
+{
+  "uid": "stcroixmarina",
+  "title": "stcroixmarina.org - HTTP Logs",
+  "tags": ["web", "httpd"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 6,
+  "refresh": "30s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 4,
+      "title": "Visitor Locations",
+      "type": "geomap",
+      "gridPos": { "h": 14, "w": 24, "x": 0, "y": 0 },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "targets": [
+        {
+          "expr": "sum by (geoip_country_name, geoip_city_name, geoip_location_latitude, geoip_location_longitude) (count_over_time({vhost=\"stcroixmarina.org\", logtype=\"access\", geoip_country_name=~\".+\"} [$__range]))",
+          "legendFormat": "{{geoip_city_name}}, {{geoip_country_name}}",
+          "refId": "A",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "dark-red", "mode": "fixed" }
+        },
+        "overrides": []
+      },
+      "options": {
+        "view": { "id": "zero", "lat": 38, "lon": -90, "zoom": 3 },
+        "basemap": { "type": "default" },
+        "layers": [
+          {
+            "config": {
+              "style": {
+                "color": { "field": "Value" },
+                "opacity": 0.8,
+                "size": { "field": "Value", "min": 5, "max": 30 },
+                "symbol": { "fixed": "circle", "mode": "fixed" }
+              }
+            },
+            "location": {
+              "mode": "coords",
+              "latitude": "geoip_location_latitude",
+              "longitude": "geoip_location_longitude"
+            },
+            "name": "Visitors",
+            "type": "markers"
+          }
+        ]
+      },
+      "transformations": [
+        { "id": "labelsToFields", "options": {} },
+        { "id": "merge", "options": {} },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              { "destinationType": "number", "targetField": "geoip_location_latitude" },
+              { "destinationType": "number", "targetField": "geoip_location_longitude" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "title": "Request Rate",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 14 },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "targets": [
+        {
+          "expr": "sum(rate({vhost=\"stcroixmarina.org\", logtype=\"access\"} [1m]))",
+          "legendFormat": "requests/sec",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 10 }, "unit": "reqps" } }
+    },
+    {
+      "id": 2,
+      "title": "Access Logs",
+      "type": "logs",
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 22 },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "targets": [ { "expr": "{vhost=\"stcroixmarina.org\", logtype=\"access\"}", "refId": "A" } ],
+      "options": { "showTime": true, "sortOrder": "Descending", "enableLogDetails": true }
+    },
+    {
+      "id": 3,
+      "title": "Error Logs",
+      "type": "logs",
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 34 },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "targets": [ { "expr": "{vhost=\"stcroixmarina.org\", logtype=\"error\"}", "refId": "A" } ],
+      "options": { "showTime": true, "sortOrder": "Descending", "enableLogDetails": true }
+    }
+  ]
+}
