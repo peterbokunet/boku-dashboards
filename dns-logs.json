@@ -8,7 +8,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "1m",
   "time": {
     "from": "now-6h",
@@ -54,6 +54,17 @@
           "text": "",
           "value": ""
         }
+      },
+      {
+        "name": "noise",
+        "label": "Hide clients (regex)",
+        "type": "textbox",
+        "query": "204.130.132.51|204.130.132.34",
+        "current": {
+          "text": "204.130.132.51|204.130.132.34",
+          "value": "204.130.132.51|204.130.132.34"
+        },
+        "description": "Exact-match regex of client IPs left out of the top-20 tables: cacti and dnsmaster by default."
       }
     ]
   },
@@ -166,8 +177,9 @@
     },
     {
       "id": 3,
-      "title": "Top 20 queried names",
-      "type": "bargauge",
+      "title": "Top 20 domain names requested",
+      "description": "Hides the clients in the 'Hide clients' box (default: cacti and dnsmaster, whose polling and lookups would otherwise dominate). Clear the box to see everything.",
+      "type": "table",
       "datasource": {
         "type": "loki",
         "uid": "${ds}"
@@ -175,29 +187,94 @@
       "gridPos": {
         "x": 0,
         "y": 8,
-        "w": 8,
-        "h": 10
+        "w": 12,
+        "h": 12
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "min": 0
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true
+          }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Queries"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 220
+              }
+            ]
+          }
+        ]
       },
       "options": {
-        "orientation": "horizontal",
-        "displayMode": "gradient",
-        "showUnfilled": true,
-        "valueMode": "color",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Queries",
+            "desc": true
+          }
+        ]
       },
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value": "Queries",
+              "qname": "Domain"
+            },
+            "indexByName": {
+              "qname": 0,
+              "Value": 1
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Queries",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
       "targets": [
         {
           "refId": "A",
@@ -205,8 +282,8 @@
             "type": "loki",
             "uid": "${ds}"
           },
-          "expr": "topk(20, sum by (qname) (count_over_time({job=\"named\",stream=\"queries\",host=~\"$host\"} | regexp `query: (?P<qname>\\S+) IN `[$__range])))",
-          "legendFormat": "{{qname}}",
+          "expr": "topk(20, sum by (qname) (count_over_time({job=\"named\",stream=\"queries\",host=~\"$host\"} | regexp `client @0x[0-9a-f]+ (?P<client>[0-9a-fA-F.:]+)#` | client !~ \"$noise\" | regexp `query: (?P<qname>\\S+) IN `[$__range])))",
+          "legendFormat": "",
           "queryType": "instant",
           "instant": true
         }
@@ -214,38 +291,158 @@
     },
     {
       "id": 4,
-      "title": "Top 20 clients",
-      "type": "bargauge",
+      "title": "Top 20 clients (infrastructure hidden)",
+      "description": "Hides the clients in the 'Hide clients' box (default: cacti and dnsmaster, whose polling and lookups would otherwise dominate). Clear the box to see everything. Names come from the reverse zone and are fixed in the dashboard, so new hosts show as an IP only.",
+      "type": "table",
       "datasource": {
         "type": "loki",
         "uid": "${ds}"
       },
       "gridPos": {
-        "x": 8,
+        "x": 12,
         "y": 8,
-        "w": 8,
-        "h": 10
+        "w": 12,
+        "h": 12
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "min": 0
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true
+          }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Queries"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 220
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Client"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "204.130.132.51": {
+                        "text": "204.130.132.51  (cacti.boku.net)",
+                        "index": 0
+                      },
+                      "204.130.132.34": {
+                        "text": "204.130.132.34  (dnsmaster.boku.net)",
+                        "index": 1
+                      },
+                      "10.140.1.66": {
+                        "text": "10.140.1.66  (os-data-t02.boku.net)",
+                        "index": 2
+                      },
+                      "204.130.132.21": {
+                        "text": "204.130.132.21  (smoker-b02.boku.net)",
+                        "index": 3
+                      },
+                      "204.130.132.29": {
+                        "text": "204.130.132.29  (openvpn.boku.net)",
+                        "index": 4
+                      },
+                      "204.130.132.11": {
+                        "text": "204.130.132.11  (web8.boku.net)",
+                        "index": 5
+                      },
+                      "204.130.132.5": {
+                        "text": "204.130.132.5  (mail.boku.net)",
+                        "index": 6
+                      },
+                      "204.130.132.22": {
+                        "text": "204.130.132.22  (smoker-b01.boku.net)",
+                        "index": 7
+                      },
+                      "204.130.132.36": {
+                        "text": "204.130.132.36  (loki.boku.net)",
+                        "index": 8
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "options": {
-        "orientation": "horizontal",
-        "displayMode": "gradient",
-        "showUnfilled": true,
-        "valueMode": "color",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Queries",
+            "desc": true
+          }
+        ]
       },
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value": "Queries",
+              "client": "Client"
+            },
+            "indexByName": {
+              "client": 0,
+              "Value": 1
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Queries",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
       "targets": [
         {
           "refId": "A",
@@ -253,8 +450,8 @@
             "type": "loki",
             "uid": "${ds}"
           },
-          "expr": "topk(20, sum by (client) (count_over_time({job=\"named\",stream=\"queries\",host=~\"$host\"} | regexp `client @0x[0-9a-f]+ (?P<client>[0-9a-fA-F.:]+)#`[$__range])))",
-          "legendFormat": "{{client}}",
+          "expr": "topk(20, sum by (client) (count_over_time({job=\"named\",stream=\"queries\",host=~\"$host\"} | regexp `client @0x[0-9a-f]+ (?P<client>[0-9a-fA-F.:]+)#` | client !~ \"$noise\"[$__range])))",
+          "legendFormat": "",
           "queryType": "instant",
           "instant": true
         }
@@ -269,9 +466,9 @@
         "uid": "${ds}"
       },
       "gridPos": {
-        "x": 16,
-        "y": 8,
-        "w": 8,
+        "x": 0,
+        "y": 20,
+        "w": 6,
         "h": 10
       },
       "fieldConfig": {
@@ -317,9 +514,9 @@
         "uid": "${ds}"
       },
       "gridPos": {
-        "x": 0,
-        "y": 18,
-        "w": 12,
+        "x": 6,
+        "y": 20,
+        "w": 9,
         "h": 10
       },
       "fieldConfig": {
@@ -365,9 +562,9 @@
         "uid": "${ds}"
       },
       "gridPos": {
-        "x": 12,
-        "y": 18,
-        "w": 12,
+        "x": 15,
+        "y": 20,
+        "w": 9,
         "h": 10
       },
       "fieldConfig": {
@@ -414,7 +611,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 28,
+        "y": 30,
         "w": 12,
         "h": 7
       },
@@ -467,7 +664,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 28,
+        "y": 30,
         "w": 12,
         "h": 7
       },
@@ -520,7 +717,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 35,
+        "y": 37,
         "w": 24,
         "h": 9
       },
@@ -554,7 +751,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 44,
+        "y": 46,
         "w": 24,
         "h": 8
       },
@@ -588,7 +785,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 52,
+        "y": 54,
         "w": 24,
         "h": 14
       },
